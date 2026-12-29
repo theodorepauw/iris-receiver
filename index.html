@@ -15,10 +15,458 @@
         width: 100%;
         height: 100%;
       }
+      /* Sizes are Apple's for a 1920 x 1080 TV screen, in 1080ths of the screen height. */
+      #iris-osd-pill,
+      #iris-panel,
+      #iris-skip-pill {
+        --u: calc(100vh / 1080);
+        position: fixed;
+        z-index: 9999;
+        color: #fff;
+        font:
+          500 calc(38 * var(--u)) / 1.2 -apple-system,
+          BlinkMacSystemFont,
+          Roboto,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+      }
+      /* The one place that decides the material behind the menu and the message. Plain see-through
+         until a glass has been chosen beside Apple's own: answers/duet-23.md. */
+      .material {
+        background: rgba(44, 44, 48, 0.82);
+        box-shadow: 0 calc(12 * var(--u)) calc(40 * var(--u)) rgba(0, 0, 0, 0.3);
+      }
+      #iris-osd-pill {
+        left: 50%;
+        top: calc(60 * var(--u));
+        padding: calc(16 * var(--u)) calc(36 * var(--u));
+        border-radius: calc(50 * var(--u));
+        opacity: 0;
+        transform: translateX(-50%);
+        transition: opacity 200ms ease;
+      }
+      #iris-panel {
+        inset: 0;
+        background: linear-gradient(transparent 55%, rgba(0, 0, 0, 0.65));
+        text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.35);
+      }
+      #iris-panel [hidden] {
+        display: none;
+      }
+      #iris-panel header,
+      #iris-rail,
+      #iris-times {
+        position: absolute;
+        left: calc(80 * var(--u));
+        right: calc(80 * var(--u));
+      }
+      #iris-panel header {
+        bottom: calc(148 * var(--u));
+        display: flex;
+        align-items: flex-end;
+      }
+      #iris-heading {
+        flex: 1;
+        min-width: 0;
+      }
+      #iris-title,
+      #iris-detail,
+      .choices div {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        unicode-bidi: plaintext;
+      }
+      #iris-detail {
+        font-weight: 400;
+      }
+      #iris-title {
+        font-size: calc(76 * var(--u));
+        font-weight: 700;
+      }
+      #iris-state {
+        margin: 0 calc(40 * var(--u)) calc(18 * var(--u));
+        font-size: calc(29 * var(--u));
+        opacity: 0.8;
+      }
+      /* The picture already shows whether it is moving. Only news is written out. */
+      #iris-state.quiet {
+        visibility: hidden;
+      }
+      .icon {
+        width: calc(65 * var(--u));
+        height: calc(65 * var(--u));
+        margin: 0 calc(-15 * var(--u)) calc(10 * var(--u)) calc(36 * var(--u));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon.focused {
+        background: rgba(255, 255, 255, 0.4);
+      }
+      .icon svg {
+        width: calc(40 * var(--u));
+        height: calc(40 * var(--u));
+        fill: none;
+        stroke: #fff;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #iris-rail {
+        bottom: calc(123 * var(--u));
+        height: calc(16 * var(--u));
+        border-radius: calc(8 * var(--u));
+        background: rgba(255, 255, 255, 0.35);
+        overflow: hidden;
+      }
+      #iris-progress {
+        height: 100%;
+        background: #fff;
+      }
+      #iris-times {
+        top: calc(966 * var(--u));
+        display: flex;
+        font-weight: 400;
+      }
+      /* As wide as the part played, so the time stands under its end, but never past the
+         bar's start or into the time left. */
+      #iris-lead {
+        min-width: 1.05em;
+      }
+      #iris-time {
+        flex: none;
+        margin-right: -1em;
+        transform: translateX(-50%);
+      }
+      #iris-left {
+        flex: none;
+        margin-left: auto;
+      }
+      /* One menu at a time, above the button it belongs to. */
+      #iris-tracks section {
+        display: none;
+        position: absolute;
+        right: calc(65 * var(--u));
+        bottom: calc(247 * var(--u));
+        min-width: calc(472 * var(--u));
+        max-width: calc(820 * var(--u));
+        box-sizing: border-box;
+        padding: calc(14 * var(--u)) 0;
+        border-radius: calc(28 * var(--u));
+        text-shadow: none;
+      }
+      #iris-tracks section:first-child {
+        right: calc(151 * var(--u));
+      }
+      #iris-tracks.subtitle section:first-child,
+      #iris-tracks.audio section:last-child {
+        display: block;
+      }
+      #iris-tracks h2,
+      .choices {
+        font-size: calc(38 * var(--u));
+        font-weight: 400;
+        line-height: calc(74 * var(--u));
+      }
+      #iris-tracks h2 {
+        margin: 0;
+        padding: 0 calc(33 * var(--u));
+        text-transform: uppercase;
+        opacity: 0.6;
+      }
+      .choices {
+        padding: 0 calc(33 * var(--u));
+      }
+      .choices div {
+        position: relative;
+        margin: 0 calc(-33 * var(--u));
+        padding: 0 calc(96 * var(--u)) 0 calc(33 * var(--u));
+      }
+      .choices .active::after {
+        content: "";
+        position: absolute;
+        right: calc(40 * var(--u));
+        top: calc(19 * var(--u));
+        width: calc(12 * var(--u));
+        height: calc(26 * var(--u));
+        border: solid currentColor;
+        border-width: 0 calc(4 * var(--u)) calc(4 * var(--u)) 0;
+        transform: rotate(40deg);
+      }
+      .choices .unavailable {
+        opacity: 0.45;
+      }
+      /* Lifted out of the menu and a little wider than it. */
+      .choices .focused {
+        margin: 0 calc(-53 * var(--u));
+        padding: calc(10 * var(--u)) calc(116 * var(--u)) calc(10 * var(--u)) calc(53 * var(--u));
+        border-radius: calc(24 * var(--u));
+        background: #fff;
+        box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, 0.3);
+        color: #000;
+        opacity: 1;
+      }
+      .choices .focused.unavailable {
+        color: rgba(0, 0, 0, 0.45);
+      }
+      .choices .focused.active::after {
+        right: calc(60 * var(--u));
+        top: calc(29 * var(--u));
+      }
+      #iris-skip-pill {
+        right: calc(80 * var(--u));
+        bottom: calc(60 * var(--u));
+        padding: calc(17 * var(--u)) calc(32 * var(--u));
+        border-radius: calc(16 * var(--u));
+        background: #f2f2f2;
+        color: #1c1c1e;
+        font-size: calc(48 * var(--u));
+        font-weight: 700;
+        opacity: 0;
+        transition: opacity 200ms ease;
+      }
+      /* Out of the way of the buttons and the menu, which OK belongs to while it is open. */
+      #iris-panel:not([hidden]) ~ #iris-skip-pill {
+        bottom: calc(247 * var(--u));
+      }
+      #iris-panel.menu:not([hidden]) ~ #iris-skip-pill {
+        display: none;
+      }
+      #iris-osd-pill.visible,
+      #iris-skip-pill.visible {
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #iris-skip-pill,
+        #iris-osd-pill {
+          transition: none;
+        }
+      }
+      #iris-audiobook-stage {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #08090c;
+        color: #fff;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 240ms ease;
+        z-index: 5000;
+        overflow: hidden;
+      }
+      #iris-audiobook-stage.visible {
+        opacity: 1;
+      }
+      #iris-book-backdrop {
+        position: absolute;
+        inset: -12%;
+        background-position: center;
+        background-size: cover;
+        filter: blur(72px) saturate(1.45) brightness(0.36);
+        transform: scale(1.08);
+      }
+      #iris-book-scrim {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 35% 45%,
+          rgba(16, 18, 26, 0.25) 0%,
+          rgba(8, 9, 12, 0.78) 100%
+        );
+      }
+      #iris-book-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 64px;
+        width: min(86vw, 1380px);
+        padding: 48px;
+        box-sizing: border-box;
+      }
+      #iris-book-art-wrap {
+        position: relative;
+        flex: 0 0 380px;
+        width: 380px;
+        height: 380px;
+        border-radius: 22px;
+        overflow: hidden;
+        background: linear-gradient(145deg, #27233a 0%, #14151c 100%);
+        box-shadow:
+          0 28px 72px rgba(0, 0, 0, 0.65),
+          0 0 0 1px rgba(255, 255, 255, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #iris-book-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+      }
+      #iris-book-poster.loaded {
+        display: block;
+      }
+      #iris-book-monogram {
+        font-size: 112px;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.28);
+        letter-spacing: -0.02em;
+      }
+      #iris-book-meta {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      #iris-book-status {
+        align-self: flex-start;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #c8bcff;
+        background: rgba(124, 92, 255, 0.22);
+        border: 1px solid rgba(124, 92, 255, 0.48);
+        border-radius: 999px;
+        padding: 6px 16px;
+      }
+      #iris-book-title {
+        margin: 0;
+        font-size: 52px;
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        color: #fff;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      #iris-book-author {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.72);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #iris-book-chapter {
+        margin: 8px 0 0;
+        font-size: 24px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.88);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-height: 30px;
+      }
+      #iris-book-progress-wrap {
+        margin-top: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      #iris-book-progress-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        overflow: hidden;
+      }
+      #iris-book-progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: 999px;
+        background: #7c5cff;
+        transition: width 250ms linear;
+      }
+      #iris-book-times {
+        display: flex;
+        justify-content: space-between;
+        font-size: 20px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: rgba(255, 255, 255, 0.68);
+      }
     </style>
   </head>
   <body>
     <cast-media-player></cast-media-player>
+    <div id="iris-audiobook-stage" aria-live="polite">
+      <div id="iris-book-backdrop"></div>
+      <div id="iris-book-scrim"></div>
+      <div id="iris-book-content">
+        <div id="iris-book-art-wrap">
+          <img id="iris-book-poster" alt="" />
+          <span id="iris-book-monogram"></span>
+        </div>
+        <div id="iris-book-meta">
+          <span id="iris-book-status">Audiobook</span>
+          <h1 id="iris-book-title"></h1>
+          <p id="iris-book-author"></p>
+          <p id="iris-book-chapter"></p>
+          <div id="iris-book-progress-wrap">
+            <div id="iris-book-progress-track">
+              <div id="iris-book-progress-fill"></div>
+            </div>
+            <div id="iris-book-times">
+              <span id="iris-book-elapsed">0:00</span>
+              <span id="iris-book-remaining"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="iris-osd-pill" class="material" aria-live="polite"></div>
+    <section id="iris-panel" aria-label="Now Playing" hidden>
+      <header>
+        <div id="iris-heading">
+          <div id="iris-detail"></div>
+          <div id="iris-title"></div>
+        </div>
+        <div id="iris-state" role="status"></div>
+        <div id="iris-subtitle-button" class="icon" role="img" aria-label="Subtitles">
+          <svg viewBox="0 0 40 40">
+            <path
+              d="M10 6h20a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H19l-7 6v-6h-2a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5zM12 16h5m5 0h6M12 22h9m5 0h2"
+            />
+          </svg>
+        </div>
+        <div id="iris-audio-button" class="icon" role="img" aria-label="Audio">
+          <svg viewBox="0 0 40 40">
+            <path d="M5 18v4M10 13v14M15 8v24M20 14v12M25 5v30M30 12v16M35 18v4" />
+          </svg>
+        </div>
+      </header>
+      <div id="iris-rail"><div id="iris-progress"></div></div>
+      <div id="iris-times">
+        <div id="iris-lead"></div>
+        <div id="iris-time"></div>
+        <div id="iris-left"></div>
+      </div>
+      <div id="iris-tracks" hidden>
+        <section class="material">
+          <h2>Subtitles</h2>
+          <div class="choices" id="iris-subtitle"></div>
+        </section>
+        <section class="material">
+          <h2>Audio</h2>
+          <div class="choices" id="iris-audio"></div>
+        </section>
+      </div>
+    </section>
+    <div id="iris-skip-pill" aria-live="polite"><span id="iris-skip-label">Skip Intro</span></div>
     <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
     <script src="receiver.js"></script>
   </body>
