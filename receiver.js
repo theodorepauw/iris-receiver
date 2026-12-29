@@ -379,20 +379,51 @@
       chapters
     };
   }
-  function activeAudiobookChapter(chapters, currentTime) {
+  function activeAudiobookChapterIndex(chapters, currentTime) {
     if (!Number.isFinite(currentTime) || currentTime < 0 || chapters.length === 0)
-      return;
-    let match;
-    for (const chapter of chapters) {
-      if (chapter.start <= currentTime) {
-        match = chapter;
+      return -1;
+    let match = -1;
+    for (let i = 0;i < chapters.length; i += 1) {
+      if (chapters[i].start <= currentTime) {
+        match = i;
       } else {
         break;
       }
     }
-    if (match?.end !== undefined && currentTime >= match.end)
-      return;
+    if (match >= 0) {
+      const ch = chapters[match];
+      if (ch.end !== undefined && currentTime >= ch.end)
+        return -1;
+    }
     return match;
+  }
+  function activeAudiobookChapter(chapters, currentTime) {
+    const idx = activeAudiobookChapterIndex(chapters, currentTime);
+    return idx >= 0 ? chapters[idx] : undefined;
+  }
+  function formatAudiobookChapterLine(chapters, currentTime) {
+    const idx = activeAudiobookChapterIndex(chapters, currentTime);
+    if (idx < 0)
+      return "";
+    const chapter = chapters[idx];
+    if (chapters.length <= 1)
+      return chapter.title;
+    return `Chapter ${idx + 1} of ${chapters.length} · ${chapter.title}`;
+  }
+  function adjacentAudiobookChapter(chapters, currentTime, delta) {
+    if (!Number.isFinite(currentTime) || chapters.length === 0)
+      return;
+    const idx = activeAudiobookChapterIndex(chapters, Math.max(0, currentTime));
+    if (delta > 0) {
+      const next = idx < 0 ? 0 : idx + 1;
+      return next < chapters.length ? chapters[next] : undefined;
+    }
+    if (idx < 0)
+      return chapters[0];
+    const current = chapters[idx];
+    if (currentTime - current.start > 3)
+      return current;
+    return chapters[Math.max(0, idx - 1)];
   }
   function isRecord(value) {
     return typeof value === "object" && value !== null;
@@ -1349,8 +1380,7 @@
       const current = Math.max(0, player.getCurrentTimeSec?.() ?? 0);
       const chapterEl = document.getElementById("iris-book-chapter");
       if (chapterEl) {
-        const ch = activeAudiobookChapter(book.chapters, current);
-        chapterEl.textContent = ch ? ch.title : "";
+        chapterEl.textContent = formatAudiobookChapterLine(book.chapters, current);
       }
       const duration = session.duration;
       const elapsedEl = document.getElementById("iris-book-elapsed");
@@ -1512,10 +1542,23 @@
     const handleRemoteKey = (key) => {
       if (!session)
         return false;
-      if (overlay?.key(key))
-        return true;
       const current = player.getCurrentTimeSec?.();
       const movieTime = current === undefined ? undefined : current + session.movieOffset;
+      if (session.audiobook && session.audiobook.chapters.length > 0 && (key === "ArrowUp" || key === "ArrowDown")) {
+        if (movieTime === undefined || !Number.isFinite(movieTime))
+          return false;
+        flushPendingSeek();
+        const target = adjacentAudiobookChapter(session.audiobook.chapters, movieTime, key === "ArrowDown" ? 1 : -1);
+        if (!target)
+          return true;
+        const ok = dispatchRemoteSeek(target.start);
+        if (ok)
+          showOsd(target.title, 1200);
+        syncAudiobookStage();
+        return ok;
+      }
+      if (overlay?.key(key))
+        return true;
       if (key === "Enter" || key === "Select" || key === "MediaSkipForward") {
         if (flushPendingSeek())
           return true;
